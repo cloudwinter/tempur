@@ -1,0 +1,13 @@
+<!--index.wxml-->
+<view class="page-{{skin}}">
+	<navbar loading="{{navbar.loading}}" show="{{navbar.show}}" color="{{navbar.color}}" background="{{navbar.background}}" title="设置"></navbar>
+	<view class="{{skin}}">
+
+		<view class="container">
+			<!-- <image class="logo" src="../../images/logo@2x.png"></image> -->
+			<video id="myVideo" class="myVideo" src="https://yhjx.oss-cn-beijing.aliyuncs.com/ddc/tempur/%E5%BE%AE%E4%BF%A1%E8%A7%86%E9%A2%91_20251203122502.mp4" autoplay='{{true}}' controls='{{true}}' bindended='endAction'>
+			</video>
+		</view>
+
+	</view>
+</view>

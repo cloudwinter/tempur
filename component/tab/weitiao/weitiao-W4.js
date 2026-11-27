@@ -20,7 +20,11 @@ Component({
    * 组件的属性列表
    */
   properties: {
-
+    // 可以通过外部传入控制显示的属性
+    visible: {
+      type: Boolean,
+      value: true
+    }
   },
 
   /**
@@ -253,11 +257,11 @@ Component({
       }
     },
 
-        /**
-     * 腿部调整
-     * @param {*} top 上
-     * @param {*} start 按下
-     */
+    /**
+ * 腿部调整
+ * @param {*} top 上
+ * @param {*} start 按下
+ */
     tapTuibutz(top, start) {
       var cmd = '';
       if (!start) {

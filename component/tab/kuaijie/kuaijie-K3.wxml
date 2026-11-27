@@ -1,8 +1,8 @@
 <!--component/kuaijie/kuaijie-K3.wxml-->
 
-<view class="{{skin}}" bindtap="tapBlank" data-blank="blank">
+<scroll-view scroll-y="true" class="{{skin}}" bindtap="tapBlank" data-blank="blank" enhanced="true" showScrollbar="false" style="height:{{containerHeight}}px">
 
-	<view class="top" style="margin-top:{{display=='high'?90:0}}rpx;">
+	<view class="top" style="margin-top:{{display=='high'?30:0}}rpx;">
 		<view class="donghuaqu">
 			<view class="dh-content">
 				<block wx:if="{{currentAnjian.anjian=='kandianshi'}}">
@@ -28,7 +28,14 @@
 		</view>
 	</view>
 
-	<view class="jiyi">
+	<view class="child-lock" style="margin-top:20rpx;" wx:if="{{childLock}}">
+		<image class="lock" catchtap="childLockTap" src="../../../images/{{skin}}/lock.png" wx:if="{{childLockSwitch}}"></image>
+		<image class="lock" catchtap="childLockTap" src="../../../images/{{skin}}/unlock.png" wx:else></image>
+		<view class="lock-title" catchtap="childLockTap">童锁</view>
+		<view class="lock-title">点击图标上锁/解锁</view>
+	</view>
+
+	<view class="jiyi"  style="margin-top: {{childLock?0:50}}rpx;">
 		<view class="button left" catchtap="tapJiyi1" bindtouchstart="touchStart" bindtouchend="touchEnd">
 			<image class="jiyiimg" wx:if="{{jiyi1}}" src="../../../images/{{skin}}/jiyi_selected@3x.png"></image>
 			<image class="jiyiimg" wx:else src="../../../images/{{skin}}/jiyi_normal@3x.png"></image> 
@@ -43,7 +50,7 @@
 	</view>
 
 
-	<view class="anjianqu" style="padding-top:10rpx;">
+	<view class="anjianqu">
 
 		<!-- <view class="anjian-left" >
 			<image class="anjian-bg" src="../../../images/{{skin}}/anjian-yuan-normal@3x.png"></image>
@@ -77,7 +84,7 @@
 	</view>
 
 
-	<view class="anjianqu" style="margin-top:110rpx">
+	<view class="anjianqu">
 
 
 		<!-- <view class="anjian-left" hidden="true">
@@ -110,5 +117,6 @@
 	
 	</view>
 
-</view>
+	<view class="lock-hint" wx:if="{{childLock}}">童锁状态下，小程序可以控制，遥控器不能控制</view>
+</scroll-view>
 

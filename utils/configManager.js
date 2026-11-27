@@ -4,6 +4,9 @@ const _LAST_CONNECT_KEY = 'last_connected'
 const _CONNECTED_KEY = 'connected'
 const _ALARM_KEY = 'alarm:'
 const _ALARM_SHOW_KEY = 'show:alarm:'
+const _CHILD_LOCK_KEY = 'child:lock:'
+const _CHILD_LOCK_STATUS_KEY = 'childlock:status:'
+
 const _PROPS = {
   _ID: 'id'
 }
@@ -261,6 +264,55 @@ function showAlarmSwitch(deviceId) {
 }
 
 
+/**
+ * 设置是否有童锁
+ * @param {*} show 
+ */
+function putChildLockStatus(show, deviceId) {
+  let key = _CHILD_LOCK_KEY + deviceId;
+  wx.setStorage({
+    data: show,
+    key: key,
+  })
+}
+
+
+/**
+ * 获取是否有童锁
+ */
+function getChildLockStatus(deviceId) {
+  let key = _CHILD_LOCK_KEY + deviceId;
+  var show = wx.getStorageSync(key);
+  if (show) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * 设置童锁状态
+ * @param {*} show 
+ */
+function putChildLockSwitch(open, deviceId) {
+  let key = _CHILD_LOCK_STATUS_KEY + deviceId;
+  wx.setStorage({
+    data: open,
+    key: key,
+  })
+}
+
+
+/**
+ * 获取获取童锁状态
+ */
+function getChildLockSwitch(deviceId) {
+  let key = _CHILD_LOCK_STATUS_KEY + deviceId;
+  var show = wx.getStorageSync(key);
+  if (show) {
+    return true;
+  }
+  return false;
+}
 
 
 
@@ -283,4 +335,8 @@ module.exports = {
   getAlarm,
   putAlarmSwitch,
   showAlarmSwitch,
+  putChildLockStatus,
+  getChildLockStatus,
+  putChildLockSwitch,
+  getChildLockSwitch,
 }

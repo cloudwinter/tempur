@@ -56,6 +56,15 @@
   margin-left: 20rpx;
 }
 
+.video-set{
+  margin-top: 120rpx;
+  color: white;
+  background-color: #1A2C55;
+  width: 90% !important;
+  height: 120rpx;
+  border-radius: 120rpx;
+}
+
 
 
 

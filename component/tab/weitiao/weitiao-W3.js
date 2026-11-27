@@ -17,7 +17,11 @@ Component({
    * 组件的属性列表
    */
   properties: {
-
+    // 可以通过外部传入控制显示的属性
+    visible: {
+      type: Boolean,
+      value: true
+    }
   },
 
   /**
@@ -86,7 +90,7 @@ Component({
       // 在组件实例进入页面节点树时执行
       console.info("attached");
       this.setData({
-        display:app.globalData.display
+        display: app.globalData.display
       })
     },
     detached: function () {
@@ -122,13 +126,13 @@ Component({
       util.sendBlueCmd(connected, sendPrefix + cmd, options);
     },
 
-        /**
-     * 发蓝牙全命令
-     * @param {*} cmd 
-     */
+    /**
+ * 发蓝牙全命令
+ * @param {*} cmd 
+ */
     sendBlueFullCmd(cmd) {
       var connected = this.data.connected;
-      util.sendBlueCmd(connected, cmd,null);
+      util.sendBlueCmd(connected, cmd, null);
     },
 
     /**

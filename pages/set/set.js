@@ -21,14 +21,14 @@ Page({
       animated: false,
     },
     items: [{
-        value: 'dark',
-        name: '深黑',
-        checked: 'true'
-      },
-      {
-        value: 'orange',
-        name: '紫色'
-      },
+      value: 'dark',
+      name: '深黑',
+      checked: 'true'
+    },
+    {
+      value: 'orange',
+      name: '紫色'
+    },
     ],
     dialogShow: false, // 模式对话框
     selectedRadio: 'drak',
@@ -38,6 +38,7 @@ Page({
     faultCause: '',
     alarmStatus: '未设置',
     alarmSwitch: false,
+    isVideo: false
   },
 
   /**
@@ -86,15 +87,15 @@ Page({
     if (util.isNotEmptyObject(this.data.connected)) {
       let alarm = configManager.getAlarm(this.data.connected.deviceId);
       if (util.isNotEmptyObject(alarm)) {
-        if(alarm.isOpenAlarm) {
+        if (alarm.isOpenAlarm) {
           alarmStatus = '已开启';
         } else {
-          if(alarm.time) {
+          if (alarm.time) {
             alarmStatus = '已关闭';
           } else {
             alarmStatus = '未设置';
           }
-          
+
         }
       } else {
         alarmStatus = '未设置';
@@ -127,6 +128,17 @@ Page({
     return false;
   },
 
+
+
+  /**
+     * 发送完整的蓝牙命令
+     * @param {} cmd 
+     * @param {*} options 
+     */
+  sendFullBlueCmd(cmd, options) {
+    var connected = this.data.connected;
+    util.sendBlueCmd(connected, cmd, options);
+  },
 
   /**
    * 蓝牙回复回调
@@ -197,12 +209,19 @@ Page({
    * @param {}} e 
    */
   set: function (e) {
-    wx.navigateBack({
-      delta: 2,
-      complete: (res) => {
-        console.info('返回蓝牙搜索界面')
-      },
-    })
+    var longClick = this.longClick();
+    if (longClick) {
+      this.setData({
+        isVideo: true
+      })
+    } else {
+      wx.navigateBack({
+        delta: 2,
+        complete: (res) => {
+          console.info('返回蓝牙搜索界面')
+        },
+      })
+    }
   },
 
   /**
@@ -249,6 +268,18 @@ Page({
   },
 
   /**
+   * 查看视频、视频联动
+   * @param {*} e 
+   */
+  videoSet: function (e) {
+    var cmd = "FFFFFFFF05000500E9068F"
+    this.sendFullBlueCmd(cmd)
+    wx.navigateTo({
+      url: '/pages/videold/videold',
+    })
+  },
+
+  /**
    * 单选时间
    * @param {*} e 
    */
@@ -287,5 +318,25 @@ Page({
       faultCause: ''
 
     })
-  }
+  },
+
+  /*************-------------点击事件--------------------*********** */
+  touchStart(e) {
+    this.startTime = e.timeStamp;
+  },
+  touchEnd(e) {
+    this.endTime = e.timeStamp;
+  },
+
+  /**
+   * 判断单击 1 和长按 2 事件 其他0
+   * @param {*} e 
+   */
+  longClick() {
+    if (this.endTime - this.startTime > 1000) {
+      console.log("长按了");
+      return true;
+    }
+    return false;
+  },
 })

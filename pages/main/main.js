@@ -26,86 +26,87 @@ Page({
     nowPage: "kuaijie",
     nowIndex: 0,
     tabBar: [{
-        "selectedIconPath": "../../images/" + app.globalData.skin + "/tab_kuaijie_selected@2x.png",
-        "iconPath": "../../images/" + app.globalData.skin + "/tab_kuaijie_normal@2x.png",
-        "text": "快捷",
-        "tapFunction": "toKuaijie",
-        "active": "active",
-        "show": true
-      },
-      {
-        "selectedIconPath": "../../images/" + app.globalData.skin + "/tab_weitiao_selected@2x.png",
-        "iconPath": "../../images/" + app.globalData.skin + "/tab_weitiao_normal@2x.png",
-        "text": "微调",
-        "tapFunction": "toWeitiao",
-        "active": "",
-        "show": true
-      },
-      {
-        "selectedIconPath": "../../images/" + app.globalData.skin + "/tab_anmo_selected@2x.png",
-        "iconPath": "../../images/" + app.globalData.skin + "/tab_anmo_normal@2x.png",
-        "text": "震動",
-        "tapFunction": "toAnmo",
-        "active": "active",
-        "show": true
-      },
-      {
-        "selectedIconPath": "../../images/" + app.globalData.skin + "/tab_dengguang_selected@2x.png",
-        "iconPath": "../../images/" + app.globalData.skin + "/tab_dengguang_normal@2x.png",
-        "text": "灯光",
-        "tapFunction": "toDengguang",
-        "active": "",
-        "show": true
-      },
-      {
-        "selectedIconPath": "../../images/" + app.globalData.skin + "/tab_sleep_selected@2x.png",
-        "iconPath": "../../images/" + app.globalData.skin + "/tab_sleep_normal@2x.png",
-        "text": "智能睡眠",
-        "tapFunction": "toSmartSleep",
-        "active": "",
-        "show": false
-      }
+      "selectedIconPath": "../../images/" + app.globalData.skin + "/tab_kuaijie_selected@2x.png",
+      "iconPath": "../../images/" + app.globalData.skin + "/tab_kuaijie_normal@2x.png",
+      "text": "快捷",
+      "tapFunction": "toKuaijie",
+      "active": "active",
+      "show": true
+    },
+    {
+      "selectedIconPath": "../../images/" + app.globalData.skin + "/tab_weitiao_selected@2x.png",
+      "iconPath": "../../images/" + app.globalData.skin + "/tab_weitiao_normal@2x.png",
+      "text": "微调",
+      "tapFunction": "toWeitiao",
+      "active": "",
+      "show": true
+    },
+    {
+      "selectedIconPath": "../../images/" + app.globalData.skin + "/tab_anmo_selected@2x.png",
+      "iconPath": "../../images/" + app.globalData.skin + "/tab_anmo_normal@2x.png",
+      "text": "震動",
+      "tapFunction": "toAnmo",
+      "active": "active",
+      "show": true
+    },
+    {
+      "selectedIconPath": "../../images/" + app.globalData.skin + "/tab_dengguang_selected@2x.png",
+      "iconPath": "../../images/" + app.globalData.skin + "/tab_dengguang_normal@2x.png",
+      "text": "灯光",
+      "tapFunction": "toDengguang",
+      "active": "",
+      "show": true
+    },
+    {
+      "selectedIconPath": "../../images/" + app.globalData.skin + "/tab_sleep_selected@2x.png",
+      "iconPath": "../../images/" + app.globalData.skin + "/tab_sleep_normal@2x.png",
+      "text": "智能睡眠",
+      "tapFunction": "toSmartSleep",
+      "active": "",
+      "show": false
+    }
     ],
     periodList: [{
-        id: 1,
-        name: '周一',
-        checked: false
-      },
-      {
-        id: 2,
-        name: '周二',
-        checked: false
-      },
-      {
-        id: 3,
-        name: '周三',
-        checked: false
-      },
-      {
-        id: 4,
-        name: '周四',
-        checked: false
-      },
-      {
-        id: 5,
-        name: '周五',
-        checked: false
-      },
-      {
-        id: 6,
-        name: '周六',
-        checked: false
-      },
-      {
-        id: 7,
-        name: '周日',
-        checked: false
-      },
+      id: 1,
+      name: '周一',
+      checked: false
+    },
+    {
+      id: 2,
+      name: '周二',
+      checked: false
+    },
+    {
+      id: 3,
+      name: '周三',
+      checked: false
+    },
+    {
+      id: 4,
+      name: '周四',
+      checked: false
+    },
+    {
+      id: 5,
+      name: '周五',
+      checked: false
+    },
+    {
+      id: 6,
+      name: '周六',
+      checked: false
+    },
+    {
+      id: 7,
+      name: '周日',
+      checked: false
+    },
     ],
     kuaijieType: '',
     weitiaoType: '',
     connected: {},
     smartSleepClickTime: 0,
+    lockerTimer: '',//童锁查询定时任务
   },
 
   /**
@@ -170,30 +171,54 @@ Page({
   /******------>tab切换 start */
 
   toKuaijie() {
+     // 发码询问设备是否支持童锁
+     var that = this
+     that.sendBlueCmd('FFFFFFFF0500000F0CD2F5');//先发送一条查询
+    //  var lockerTimer = setInterval(function () {//循环查询
+    //    that.sendBlueCmd('FFFFFFFF0500000F0CD2F5');
+    //  }, 3000)
+
     this.setData({
       nowPage: "kuaijie",
-      nowIndex: 0
+      nowIndex: 0,
+      // lockerTimer: lockerTimer
     })
   },
   toWeitiao() {
+    // if (this.data.lockerTimer) {
+    //   clearInterval(this.data.lockerTimer)
+    // }
+
     this.setData({
       nowPage: "weitiao",
       nowIndex: 1
     })
   },
   toAnmo() {
+    // if (this.data.lockerTimer) {
+    //   clearInterval(this.data.lockerTimer)
+    // }
+
     this.setData({
       nowPage: "anmo",
       nowIndex: 2
     })
   },
   toDengguang() {
+    // if (this.data.lockerTimer) {
+    //   clearInterval(this.data.lockerTimer)
+    // }
+
     this.setData({
       nowPage: "dengguang",
       nowIndex: 3
     })
   },
   toSmartSleep() {
+    // if (this.data.lockerTimer) {
+    //   clearInterval(this.data.lockerTimer)
+    // }
+
     let smartSleepClickTime = this.data.smartSleepClickTime;
     let currentTime = new Date().getTime();
     if (currentTime - smartSleepClickTime > 1000) {
@@ -210,6 +235,10 @@ Page({
    * 设置压力带显示的tab
    */
   showStressBeltTab() {
+    // if (this.data.lockerTimer) {
+    //   clearInterval(this.data.lockerTimer)
+    // }
+    
     let tabbar = this.data.tabBar;
     tabbar[4].show = true;
     this.setData({
@@ -371,6 +400,12 @@ Page({
         that.sendRequestAlarmCmd(connected);
         // 延时150ms发送页面初始化操作
         setTimeout(that.postInit, 150, connected);
+
+        // 发码询问设备是否支持童锁
+        setTimeout(() => {
+          that.sendBlueCmd('FFFFFFFF0500000F0CD2F5');
+        }, 150);
+
       }, 150)
     }, 300);
   },
@@ -402,6 +437,15 @@ Page({
         // 有智能睡眠感应
         this.showStressBeltTab();
         this.setTimer(received, deviceId);
+      }
+
+      //童锁回码
+      if (received.indexOf('FFFFFFFF0500000C0CD205') >= 0) {//童锁状态
+        configManager.putChildLockStatus(true, this.data.connected.deviceId)//有童锁
+        configManager.putChildLockSwitch(true, this.data.connected.deviceId)//童锁开启状态
+      } else if (received.indexOf('FFFFFFFF0500000A0CD1A5') >= 0) {//非童锁状态
+        configManager.putChildLockStatus(true, this.data.connected.deviceId)//有童锁
+        configManager.putChildLockSwitch(false, this.data.connected.deviceId)//童锁关闭状态
       }
     }
   },

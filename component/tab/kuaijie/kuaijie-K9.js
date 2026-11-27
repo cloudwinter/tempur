@@ -1,6 +1,7 @@
 // component/tab/kuaijie/kuaijie-K9.js
 const util = require('../../../utils/util')
 const WxNotificationCenter = require('../../../utils/WxNotificationCenter')
+const configManager = require('../../../utils/configManager')
 const app = getApp();
 const askPrefix = 'FFFFFFFF0300'; // 询问码前缀
 const askReplyPrefix = 'FFFFFFFF030600'; // 询问码回复前缀
@@ -9,7 +10,13 @@ Component({
   /**
    * 组件的属性列表
    */
-  properties: {},
+  properties: {
+    // 可以通过外部传入控制显示的属性
+    visible: {
+      type: Boolean,
+      value: true
+    }
+  },
 
   options: {
     addGlobalClass: true,
@@ -21,6 +28,7 @@ Component({
   data: {
     skin: app.globalData.skin,
     display: app.globalData.display,
+    containerHeight: '',
     connected: {},
     currentAnjian: {
       anjian: 'kandianshi', // kandianshi,lingyali,dingyao,fuyuan
@@ -32,7 +40,9 @@ Component({
     lingyali: false,
     zhihan: false,
     startTime: '',
-    endTime: ''
+    endTime: '',
+    childLock: false,//童锁显示
+    childLockSwitch: false,//童锁状态
   },
 
 
@@ -41,9 +51,13 @@ Component({
    */
   pageLifetimes: {
     show: function () {
+      var childLock = configManager.getChildLockStatus(this.data.connected.deviceId)
+      var childLockSwitch = configManager.getChildLockSwitch(this.data.connected.deviceId)
       // 设置当前的皮肤样式
       this.setData({
-        skin: app.globalData.skin
+        skin: app.globalData.skin,
+        childLock: childLock,
+        childLockSwitch: childLockSwitch
       })
     }
   },
@@ -51,25 +65,35 @@ Component({
   lifetimes: {
     created: function () {
       // 在组件实例刚刚被创建时执行
-      console.info("kuaijie-K3-->created");
+      console.info("kuaijie-K9-->created");
       var that = this;
       WxNotificationCenter.addNotification("INIT", that.initConnected, that);
       WxNotificationCenter.addNotification("BLUEREPLY", that.blueReply, that);
     },
     ready: function () {
       // 在组件在视图层布局完成后执行
-      console.info("kuaijie-K3-->ready");
+      console.info("kuaijie-K9-->ready");
+      var that = this;
+      var childLock = configManager.getChildLockStatus(that.data.connected.deviceId)
+      var childLockSwitch = configManager.getChildLockSwitch(that.data.connected.deviceId)
+
+      that.setData({
+        childLock: childLock,
+        childLockSwitch: childLockSwitch
+      })
     },
     attached: function () {
       // 在组件实例进入页面节点树时执行
       console.info("attached");
       this.setData({
-        display: app.globalData.display
+        display: app.globalData.display,
+        // 屏幕高度-顶部高度-tab高度-预留5px底部距离
+        containerHeight: app.globalData.screenHeight - app.globalData.navHeight - 62
       })
     },
     detached: function () {
       // 在组件实例被从页面节点树移除时执行
-      console.info("kuaijie-K3-->detached");
+      console.info("kuaijie-K9-->detached");
       var that = this;
       WxNotificationCenter.removeNotification("BLUEREPLY", that);
     },
@@ -85,7 +109,7 @@ Component({
      */
     initConnected(connected) {
       var that = this.observer;
-      console.info('kuaijie-K3->initConnected:', connected, this.observer);
+      console.info('kuaijie-K9->initConnected:', connected, this.observer);
       that.setData({
         connected: connected,
       })
@@ -124,6 +148,10 @@ Component({
       setTimeout(() => {
         this.sendAskBlueCmd(zhihan)
       }, 500);
+
+      setTimeout(() => {//查询童锁状态
+        cur.sendFullBlueCmd('FFFFFFFF0500000F0CD2F5');//先发送一条查询
+      }, 600)
     },
 
     /**
@@ -133,7 +161,7 @@ Component({
     blueReply(cmd) {
       var that = this.observer;
       var prefix = cmd.substr(0, 14).toUpperCase();
-      console.info('kuaijie-K3->askBack', cmd, prefix);
+      console.info('kuaijie-K9->askBack', cmd, prefix);
       if (prefix == askReplyPrefix) {
         var status = cmd.substr(14, 2).toUpperCase();
         if ('0A' == status) {
@@ -162,6 +190,34 @@ Component({
           })
         }
       }
+
+      cmd = cmd.toUpperCase();
+      if (cmd.indexOf('FFFFFFFF0500050A0CC1A4') >= 0) {//回复关锁成功
+        configManager.putChildLockSwitch(false, that.data.connected.deviceId)
+        that.setData({
+          childLockSwitch: false
+        })
+      } else if (cmd.indexOf('FFFFFFFF050005000CC704') >= 0) {//回复开锁成功
+        configManager.putChildLockSwitch(true, that.data.connected.deviceId)
+        that.setData({
+          childLockSwitch: true
+        })
+      } else if (cmd.indexOf('FFFFFFFF0500000C0CD205') >= 0) {//童锁状态
+        configManager.putChildLockStatus(true, that.data.connected.deviceId)//有童锁
+        configManager.putChildLockSwitch(true, that.data.connected.deviceId)//童锁开启状态
+
+        that.setData({
+          childLock: true,
+          childLockSwitch: true
+        })
+      } else if (cmd.indexOf('FFFFFFFF0500000A0CD1A5') >= 0 || cmd.indexOf('FFFFFFFF0500000B0CD035') >= 0) {//解锁状态
+        configManager.putChildLockStatus(true, that.data.connected.deviceId)//有童锁
+        configManager.putChildLockSwitch(false, that.data.connected.deviceId)//童锁关闭状态
+        that.setData({
+          childLock: true,
+          childLockSwitch: false
+        })
+      }
     },
 
     /**
@@ -182,6 +238,15 @@ Component({
     },
 
 
+    /**
+    * 发送完整的蓝牙命令
+    * @param {} cmd 
+    * @param {*} options 
+    */
+    sendFullBlueCmd(cmd, options) {
+      var connected = this.data.connected;
+      util.sendBlueCmd(connected, cmd, options);
+    },
 
     /*************-------------点击事件--------------------*********** */
     touchStart(e) {
@@ -542,6 +607,23 @@ Component({
       // 单击
       this.sendBlueCmd('000256C1');
     },
+
+
+    /**
+    * 童锁开启关闭
+    */
+    childLockTap() {
+      var childLockSwitch = this.data.childLockSwitch
+      var cmd
+      if (childLockSwitch) {//关锁
+        cmd = 'FFFFFFFF0500000A0CD1A5'
+      } else {//开锁
+        cmd = 'FFFFFFFF0500000C0CD205'
+      }
+      this.sendFullBlueCmd(cmd);
+      console.log("发送童锁指令" + cmd, "童锁状态:" + childLockSwitch)
+    },
+
   },
 
 })

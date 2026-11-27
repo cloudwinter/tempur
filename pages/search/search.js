@@ -169,56 +169,56 @@ Page({
         var mac = util.ab2hex(res.devices[0].advertisData);
         var sn = mac.slice(4, 8);
         // if (sn == '88a0') {
-          var isexist = false;
-          var devs = that.data.devices;
-          mac = mac.slice(8, 20); //取MAC
-          devs.forEach(function (row, index) {
-            if (mac == row.mac) {
-              console.log("找到");
-              isexist = true;
-            }
-          })
-          if (!isexist && res.devices[0].localName) {
-            var name = util.transSpecialChar(res.devices[0].localName);
-            console.error('蓝牙名称装换hex:' + name)
-            if (devs.length >= 6) {
-              console.error('蓝牙列表已超过6个', name);
+        var isexist = false;
+        var devs = that.data.devices;
+        mac = mac.slice(8, 20); //取MAC
+        devs.forEach(function (row, index) {
+          if (mac == row.mac) {
+            console.log("找到");
+            isexist = true;
+          }
+        })
+        if (!isexist && res.devices[0].localName) {
+          var name = util.transSpecialChar(res.devices[0].localName);
+          console.error('蓝牙名称装换hex:' + name)
+          if (devs.length >= 6) {
+            console.error('蓝牙列表已超过6个', name);
+          } else {
+            if (!that.isValidBlueName(name)) {
+              console.error('不是有效的蓝牙名称', name);
             } else {
-              if (!that.isValidBlueName(name)) {
-                console.error('不是有效的蓝牙名称', name);
+              if (res.devices[0].RSSI < -95) {
+                console.error('蓝牙强度小于-80', res.devices[0].RSSI);
               } else {
-                if (res.devices[0].RSSI < -95) {
-                  console.error('蓝牙强度小于-80', res.devices[0].RSSI);
-                } else {
-                  devs.push({
-                    name: name,
-                    mac: mac,
-                    RSSI: res.devices[0].RSSI,
-                    deviceId: res.devices[0].deviceId
-                  })
-                  console.log("当前 devicesList", devs);
+                devs.push({
+                  name: name,
+                  mac: mac,
+                  RSSI: res.devices[0].RSSI,
+                  deviceId: res.devices[0].deviceId
+                })
+                console.log("当前 devicesList", devs);
+                that.setData({
+                  devices: devs
+                });
+                if (firstAutoConnected && lastConnectedDeviceId && lastConnectedDeviceId == res.devices[0].deviceId) {
+                  // 发起自动连接，处理下确保只触发一次
                   that.setData({
-                    devices: devs
+                    firstAutoConnected: false,
+                    timeStop: true,
                   });
-                  if (firstAutoConnected && lastConnectedDeviceId && lastConnectedDeviceId == res.devices[0].deviceId) {
-                    // 发起自动连接，处理下确保只触发一次
-                    that.setData({
-                      firstAutoConnected: false,
-                      timeStop: true,
-                    });
-                    // 停止搜索
-                    that.stopDevicesDiscovery();
-                    // 自动连接
-                    var devices = {
-                      deviceId: res.devices[0].deviceId,
-                      name: name
-                    }
-                    that.startConnect(res.devices[0].deviceId, devices);
+                  // 停止搜索
+                  that.stopDevicesDiscovery();
+                  // 自动连接
+                  var devices = {
+                    deviceId: res.devices[0].deviceId,
+                    name: name
                   }
+                  that.startConnect(res.devices[0].deviceId, devices);
                 }
               }
             }
           }
+        }
         // }
       }
     })
@@ -539,6 +539,7 @@ Page({
         name.indexOf('Tempur-Q') >= 0 ||
         name.indexOf('Tempur-X') >= 0 ||
         name.indexOf('QMS-MQ') >= 0 ||
+        // name.indexOf('S4-6') >= 0 ||
         name.indexOf('QMS2') >= 0) {
         return true;
       }
@@ -560,6 +561,7 @@ Page({
         name.indexOf('QMS2') >= 0 ||
         name.indexOf('QMS-MQ') >= 0 ||
         name.indexOf('Tempur-Q') >= 0 ||
+        // name.indexOf('S4-6') >= 0 ||
         name.indexOf('Tempur-X') >= 0) {
         return 'K2';
       } else if (name.indexOf('Tempur-K') >= 0 || name.indexOf('QMS-KQ') >= 0 ||
@@ -580,7 +582,7 @@ Page({
    */
   getWeitiaoType(name) {
     if (name) {
-      if (name.indexOf('QMS-NQ') >= 0 || name.indexOf('Tempur-N') >= 0 || name.indexOf('QMS3-N93') >= 0|| name.indexOf('QMS3-N03') >= 0) {
+      if (name.indexOf('QMS-NQ') >= 0 || name.indexOf('Tempur-N') >= 0 || name.indexOf('QMS3-N93') >= 0 || name.indexOf('QMS3-N03') >= 0) {
         return 'W3'
       } else if (name.indexOf('Tempur-K') >= 0 || name.indexOf('QMS-KQ') >= 0 ||
         name.indexOf('QMS-K01') >= 0) {

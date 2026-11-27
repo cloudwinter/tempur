@@ -19,7 +19,11 @@ Component({
    * 组件的属性列表
    */
   properties: {
-
+    // 可以通过外部传入控制显示的属性
+    visible: {
+      type: Boolean,
+      value: true
+    }
   },
 
   /**
@@ -161,7 +165,7 @@ Component({
         this.donghua(false, this);
         this.tapBeibutz(false, true);
 
-      } 
+      }
     },
     /**
      * 抬起事件
@@ -192,7 +196,7 @@ Component({
           beibutzBottom: false
         });
         this.tapBeibutz(false, false);
-      } 
+      }
     },
 
 

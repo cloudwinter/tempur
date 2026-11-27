@@ -94,9 +94,8 @@
   display: flex;
   margin-left: 135rpx;
   margin-right: 135rpx;
-  margin-top: 80rpx;
+  margin-top: 20rpx;
   align-items: center;
-  height: 120rpx;
 }
 
 .anjianqu .anjian-left {
@@ -140,4 +139,34 @@
 .anjiian-content .name{
   color: white;
   font-size: 24rpx;
+}
+
+
+/********童锁************** */
+.child-lock {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.lock {
+  width: 100rpx;
+  height: 70rpx;
+}
+
+.lock-title {
+  color: #5EA2D7;
+  font-size: 26rpx;
+  margin-top: 10rpx;
+}
+
+.lock-hint {
+	margin-top: 20rpx;
+	margin-bottom: 20rpx;
+  color: #5EA2D7;
+  display: flex;
+  font-size: 26rpx;
+  justify-content: center;
+  align-items: center;
 }

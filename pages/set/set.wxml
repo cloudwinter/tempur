@@ -4,7 +4,7 @@
 
 	<view class="{{skin}}">
 		<view class="content">
-			<view class="shezhi-content shezhi-button-bg" bindtap="set">
+			<view class="shezhi-content shezhi-button-bg" bindtap="set" bindtouchstart="touchStart" bindtouchend="touchEnd">
 				<!-- <button class="shezhi-button-bg"></button> -->
 				<view class="shezhi-button-left">连接设备</view>
 				<view class="shezhi-button-right">
@@ -40,6 +40,13 @@
 				</view>
 			</view>
 
+			<view class="shezhi-content shezhi-button-bg" bindtap="videoSet" hidden="{{!isVideo}}">
+				<view class="shezhi-button-left">视频联动</view>
+				<view class="shezhi-button-right">
+					<!-- <view class="shezhi-button-name"></view> -->
+					<image class="shezhi-button-icon" src="../../images/{{skin}}/row@3x.png"></image>
+				</view>
+			</view>
 		</view>
 	</view>
 

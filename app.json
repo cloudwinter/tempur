@@ -5,7 +5,8 @@
     "pages/main/main",
     "pages/alarm/alarm",
     "pages/set/set",
-    "pages/logs/logs"
+    "pages/logs/logs",
+    "pages/videold/videold"
   ],
   "window": {
     "backgroundTextStyle": "light",
